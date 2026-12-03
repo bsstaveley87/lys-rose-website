@@ -208,6 +208,15 @@ test('booking preview is unlisted, has no seat count, and prices stay off public
   assert.equal(homeSteps[0].nextElementSibling.textContent, 'A warm floral milk bath, then a soft baby robe set for a photo moment.');
   assert.equal(homeSteps[1].nextElementSibling.textContent, 'Infant massage, with a caring expert in babies and new parents.');
   assert.equal(homeSteps[2].nextElementSibling.textContent, 'A small group of parents. In Fort Lauderdale, or at home on request.');
+  const servicesAge = await documentFor('services/index.html');
+  assert.equal(servicesAge.body.textContent.includes('Sessions are for babies 1-12 months.'), true);
+  assert.equal(servicesAge.body.textContent.includes('0–3, 3–6, 6–9 and 9–12 months'), false);
+  const faqAge = await documentFor('faq/index.html');
+  assert.equal(faqAge.body.textContent.includes('Sessions are for babies 1-12 months.'), true);
+  assert.equal(faqAge.body.textContent.includes('0–3 months, 3–6 months, 6–9 months and 9–12 months'), false);
+  const faqAgeData = JSON.parse(faqAge.querySelector('script[type="application/ld+json"]').textContent);
+  const ageAnswer = faqAgeData['@graph'].find(node => node['@type'] === 'FAQPage').mainEntity.find(item => item.name === "Are sessions grouped by baby's age?").acceptedAnswer.text;
+  assert.equal(ageAnswer.includes('1-12 months'), true);
   const servicesDoc = await documentFor('services/index.html');
   const serviceHeads = [...servicesDoc.querySelectorAll('h3')];
   assert.equal(serviceHeads[0].textContent, 'i. A warm floral milk bath');
@@ -385,6 +394,9 @@ test('booking preview is unlisted, has no seat count, and prices stay off public
   assert.equal(book.querySelector('[data-read-waiver]').textContent, 'Read the waiver');
   assert.equal(book.querySelector('[data-read-waiver]').closest('button'), null);
   assert.equal(book.querySelector('[data-checkout-waiver-note]').textContent, CHECKOUT_WAIVER_NOTE);
+  assert.equal(book.querySelector('#attend-requirements').textContent, 'A waiver and photo release are required to attend.');
+  const checkoutHtml = book.querySelector('#booking-checkout').innerHTML;
+  assert.ok(checkoutHtml.indexOf('id="attend-requirements"') < checkoutHtml.indexOf('Reserve and pay'));
   assert.equal(book.querySelector('#payment-choice'), null);
   assert.equal(book.querySelector('[name=paymentMode]'), null);
   assert.equal(book.querySelector('#balance-note'), null);

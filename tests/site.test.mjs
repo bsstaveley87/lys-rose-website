@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {parseHTML} from 'linkedom';
 import {site,pages} from '../site.config.mjs';
-import {validateFields, interestOptions, limits} from '../assets/validation.js';
+import {validateFields, interestOptions, limits, ages} from '../assets/validation.js';
 import {ADULT_18_ACK, AGE_TOO_OLD_MESSAGE, AGE_TOO_YOUNG_MESSAGE, BATH_BAG_CENTS, BOOKING_LEAD_HOURS, BOOKING_TERMS_VERSION, CHECKOUT_WAIVER_NOTE, CLAUSE_A, CLAUSE_B, CLAUSE_C, CLAUSE_D, DEPOSIT_ACK, DEPOSIT_CENTS, FLORIDA_NOTICE_FONT_PT, FLORIDA_STATUTORY_NOTICE, JOIN_RULE_ACK, MAX_BABY_AGE_MONTHS, MAX_EXTRA_ADULTS, MIN_BABY_AGE_DAYS, PARENT_SIGNATURE_SENTENCE, REFUND_SUMMARY, ROBE_CENTS, ROSE_PETAL_CLAUSE, SEATS_PER_SESSION, renderedWaiverTerms, WAIVER_VERSION_LABEL, SECOND_ADULT_CENTS, SECOND_ADULT_WAIVER_NOTE, SESSION, SESSION_LOCATION, SESSION_LOCATION_NOTE, SESSION_PRICE_CENTS, SICK_CHECKIN_ACK, SICK_CONTACT_ACK, SIGNATURE_HEADING, SIGNATURE_LEAD, WAIVER_BODY_FONT_PT, WAIVER_DISCLAIMER, WAIVER_HEADING, WAIVER_RELEASE_TEXT, ageMonthsAtSession, applyRobeCutoff, babyAgeMessage, bookingIsClosed, DEPOSIT_CONFIRM_ERROR, fillDepositAck, fillRefundSummary, formatCents, initBooking, mountRobeAddon, previewTotal, refundBalanceCents, refundHalfBalanceCents, robeIsClosed, robeNote, sessionDateLabel, sessionPriceLabel, sessionPriceLine, sessionPriceOffer, sessionStatus, sessionTimeLabel, signedCopyHtml, signingDateLabel} from '../assets/booking.js';
 const approved = {
   '/': {
@@ -113,6 +113,14 @@ test('preferred dates and preferred times are not collected',async()=>{
 test('validation rejects whitespace names, malformed emails, ZIP and phone, wrong types, oversized values',()=>{
   const good={parentName:'Ben',email:'ben@example.com',interests:[]};
   for(const [field,value] of [['parentName','   '],['parentName','1234'],['email','bad@'],['email','x..y@example.com'],['email','x@bad_domain.com'],['phone','call me'],['phone','1234'],['zip','abcde'],['zip','123456'],['email',['x@example.com']],['babyAge','6–12 months'],['area','invalid'],['referral','x'.repeat(201)]])assert.ok(validateFields({...good,[field]:value})[field],`${field}: ${value}`);
+});
+test('waitlist age choices are Expecting, 0-3, 3-6 and 6-12 months', async () => {
+  assert.deepEqual(ages, ['', 'Expecting', '0-3 months', '3-6 months', '6-12 months']);
+  const options = [...(await documentFor('index.html')).querySelectorAll('#waitlist-babyAge option')];
+  assert.deepEqual(options.map(option => option.textContent), ['Select', 'Expecting', '0-3 months', '3-6 months', '6-12 months']);
+  assert.deepEqual(options.slice(1).map(option => option.value), ['Expecting', '0-3 months', '3-6 months', '6-12 months']);
+  for (const babyAge of ['Expecting', '0-3 months', '3-6 months', '6-12 months']) assert.deepEqual(validateFields({parentName:'Ben', email:'ben@example.com', babyAge}), {});
+  for (const babyAge of ['0–3 months', '6–9 months', '9–12 months']) assert.ok(validateFields({parentName:'Ben', email:'ben@example.com', babyAge}).babyAge);
 });
 test('detail images preserve original aspect ratios rather than fixed-height crops',async()=>{
   const doc=await documentFor('index.html');

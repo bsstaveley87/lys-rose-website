@@ -64,9 +64,9 @@ The booking form asks for the baby's date of birth. `MIN_BABY_AGE_DAYS` (28) and
 
 ## How to change the session price
 
-The pilot price is $285. Edit one number:
+The session price is $350 per parent & baby. Edit one number:
 
-- `assets/booking.js`: `SESSION_PRICE_CENTS` (28500 cents for $285).
+- `assets/booking.js`: `SESSION_PRICE_CENTS` (35000 cents for $350).
 
 These files use that number and should not get a second copy of it:
 

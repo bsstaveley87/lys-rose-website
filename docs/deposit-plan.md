@@ -9,7 +9,7 @@ Draft for the CFO. Not in effect. This preview does not call Square production a
 At checkout a parent chooses one of two amounts to pay now:
 
 - **Deposit:** the $100 nonrefundable deposit (`DEPOSIT_CENTS`), plus any enhancements in full.
-- **Pay in full:** the $285 session (`SESSION_PRICE_CENTS`), plus any enhancements in full.
+- **Pay in full:** the $350 session (`SESSION_PRICE_CENTS`), plus any enhancements in full.
 
 Enhancements are the crème upgrade, the Floral Milk Bath Bag ($18), and the second adult ($25). They are charged in full at booking in both choices. The $100 deposit is the hold on the session, not a partial payment of an add-on.
 
@@ -21,7 +21,7 @@ The amount due now goes through the existing hosted checkout (Square Payment Lin
 
 Two catalog items cover the session portion:
 
-- **Lys Rose Session**, $285, not taxable, for "Pay in full".
+- **Lys Rose Session**, $350, not taxable, for "Pay in full".
 - **Session deposit**, $100, not taxable, for "Pay the deposit".
 
 Enhancement items stay as they are (crème upgrades, Floral Milk Bath Bag, second adult). The embroidered robe add-on is not in the catalog.
@@ -55,7 +55,7 @@ If the parent paid only the deposit and then cancels, there is no balance paymen
 
 ## Copy
 
-The checkout choice reads "Pay the $100 deposit now" and "Pay $285 now", filled from the price constants. If the deposit is chosen, one line says the $185 balance is still due and that when and how it is collected is not decided yet. No card-fee wording. No discretionary-refund wording.
+The checkout choice reads "Pay the $100 deposit now" and "Pay $350 now", filled from the price constants. If the deposit is chosen, one line says the $185 balance is still due and that when and how it is collected is not decided yet. No card-fee wording. No discretionary-refund wording.
 
 ## Still open for the CFO
 

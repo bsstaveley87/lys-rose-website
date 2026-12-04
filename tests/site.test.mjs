@@ -522,9 +522,9 @@ test('refund dollars come from the session price and the deposit', () => {
   assert.equal(DEPOSIT_CENTS, 10000);
   assert.equal(refundBalanceCents(), SESSION_PRICE_CENTS - DEPOSIT_CENTS);
   assert.equal(refundHalfBalanceCents(), Math.round((SESSION_PRICE_CENTS - DEPOSIT_CENTS) / 2));
-  assert.equal(fillRefundSummary(), "$100 of your $285 payment is nonrefundable and holds your spot. If you cancel 7 or more days before your session, we refund the remaining balance of $185. If you cancel less than 7 days but at least 48 hours before, we refund half of it ($92.50). Within 48 hours, the remaining balance isn't refunded. Add-ons are refundable if you cancel. If your baby is unwell, we'll move you to a new date within 60 days. If we cancel, you get a full refund.");
+  assert.equal(fillRefundSummary(), "$100 of your $350 payment is nonrefundable and holds your spot. If you cancel 7 or more days before your session, we refund the remaining balance of $250. If you cancel less than 7 days but at least 48 hours before, we refund half of it ($125). Within 48 hours, the remaining balance isn't refunded. Add-ons are refundable if you cancel. If your baby is unwell, we'll move you to a new date within 60 days. If we cancel, you get a full refund.");
   assert.equal(fillRefundSummary(28000, 10000), REFUND_SUMMARY.replaceAll('{deposit}', '$100').replaceAll('{price}', '$280').replaceAll('{balance}', '$180').replaceAll('{half}', '$90'));
-  assert.equal(fillRefundSummary(28000, 10000).includes('$92.50'), false);
+  assert.equal(fillRefundSummary(28000, 10000).includes('$125'), false);
   assert.equal(fillDepositAck(), "I understand $100 of my payment is nonrefundable and holds my spot. It can go toward a new session for my family booked within 60 days, as long as my baby still meets the age rule (4 weeks to 12 months) on the new date.");
   assert.equal(DEPOSIT_CONFIRM_ERROR, 'Please confirm the nonrefundable $100 before reserving.');
   assert.equal(ageMonthsAtSession('2026-09-01', '2026-12-06'), 3);
@@ -560,7 +560,7 @@ test('the pay button stays off until the birth date is valid and every required 
 test('add-ons are refundable if you cancel, and the old tier sentence is gone', async () => {
   const line = fillRefundSummary();
   const label = "I understand $100 of my payment is nonrefundable and holds my spot. It can go toward a new session for my family booked within 60 days, as long as my baby still meets the age rule (4 weeks to 12 months) on the new date.";
-  assert.equal(line, "$100 of your $285 payment is nonrefundable and holds your spot. If you cancel 7 or more days before your session, we refund the remaining balance of $185. If you cancel less than 7 days but at least 48 hours before, we refund half of it ($92.50). Within 48 hours, the remaining balance isn't refunded. Add-ons are refundable if you cancel. If your baby is unwell, we'll move you to a new date within 60 days. If we cancel, you get a full refund.");
+  assert.equal(line, "$100 of your $350 payment is nonrefundable and holds your spot. If you cancel 7 or more days before your session, we refund the remaining balance of $250. If you cancel less than 7 days but at least 48 hours before, we refund half of it ($125). Within 48 hours, the remaining balance isn't refunded. Add-ons are refundable if you cancel. If your baby is unwell, we'll move you to a new date within 60 days. If we cancel, you get a full refund.");
   assert.equal(line.includes('same timing'), false);
   const book = await documentFor('book/index.html');
   assert.equal(book.querySelector('[data-refund-summary]').textContent, line);
@@ -604,20 +604,20 @@ test('checkout charges the full session plus enhancements', () => {
 <button class="booking-pay" type="button"></button>
 </form></body></html>`);
   initBooking(doc);
-  assert.equal(doc.getElementById('booking-total').textContent, '$285');
+  assert.equal(doc.getElementById('booking-total').textContent, '$350');
   assert.equal(doc.getElementById('session-charge-label').textContent, 'Session');
-  assert.equal(doc.getElementById('session-charge-amount').textContent, '$285');
+  assert.equal(doc.getElementById('session-charge-amount').textContent, '$350');
   const bag = doc.querySelector('[name=bathBag]');
   bag.checked = true;
   bag.dispatchEvent(new doc.defaultView.Event('change', {bubbles: true}));
-  assert.equal(doc.getElementById('booking-total').textContent, '$303');
+  assert.equal(doc.getElementById('booking-total').textContent, '$368');
   assert.equal(doc.getElementById('bath-bag-charge').hidden, false);
   const cream = doc.querySelector('[name=faceCream][value=premium]');
   doc.querySelector('[name=faceCream][value=signature]').checked = false;
   cream.checked = true;
   cream.dispatchEvent(new doc.defaultView.Event('change', {bubbles: true}));
-  assert.equal(doc.getElementById('booking-total').textContent, '$313');
-  assert.equal(doc.getElementById('session-charge-amount').textContent, '$285');
+  assert.equal(doc.getElementById('booking-total').textContent, '$378');
+  assert.equal(doc.getElementById('session-charge-amount').textContent, '$350');
 });
 test('floral milk soak includes petals unless declined, and BYOB adds them only when chosen', () => {
   const {document: doc} = parseHTML(`<!doctype html><html><body><form id="booking-form">

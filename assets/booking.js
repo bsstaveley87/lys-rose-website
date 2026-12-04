@@ -11,7 +11,7 @@ export const MAX_BABY_AGE_MONTHS = 12;
 export const AGE_TOO_YOUNG_MESSAGE = 'Your baby needs to be at least 4 weeks old on the day of the session.';
 export const AGE_TOO_OLD_MESSAGE = 'Our sessions are designed for babies from 4 weeks to 12 months old.';
 /** Pilot session price in cents. This is the only session price to edit. */
-export const SESSION_PRICE_CENTS = 28500;
+export const SESSION_PRICE_CENTS = 35000;
 /** The venue is not chosen. Do not replace this with a place name. */
 export const SESSION_LOCATION = 'Location TBD, local to Fort Lauderdale / Broward County';
 export const SESSION_LOCATION_NOTE = 'The exact location will be shared with you before your session.';

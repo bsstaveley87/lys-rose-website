@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {handleRequest,validateSignup} from '../worker/src/handler.ts';
-const valid={parentName:'Test parent',email:'hello@lysrosebabyspa.com',interests:['Milk bath'],babyAge:'Expecting'};
+const valid={parentName:'Test parent',email:'hello@lysrosebabyspa.com',interests:['Milk bath'],babyAge:'6-12 months'};
 const env={LIMITER:{limit:async()=>({success:true})}};
 const request=(data=valid,origin='https://lysrosebabyspa.com',method='POST')=>new Request('https://forms.lysrosebabyspa.com/waitlist',{method,headers:{Origin:origin,'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify(data)}:{})});
-test('accepts signup and records email-only consent and timestamp',()=>{const s=validateSignup(valid);assert.equal(s.smsConsent,false);assert.ok(Date.parse(s.submittedAt));assert.equal(s.babyAge,'Expecting');});
-test('rejects invalid email, header injection, selections and fields',()=>{for(const patch of [{email:'invalid'},{email:'x@y.com\r\nBcc: x@y.com'},{babyAge:'6–12 months'},{interests:['invalid']},{parentName:['name']}])assert.throws(()=>validateSignup({...valid,...patch}));});
-test('returns success only after email acceptance',async()=>{let sent=false;const response=await handleRequest(request(),env,async s=>{assert.equal(s.email,valid.email);sent=true;});assert.equal(response.status,200);assert.equal(sent,true);assert.deepEqual(await response.json(),{success:true});});
+test('accepts signup and records email-only consent and timestamp',()=>{const s=validateSignup(valid);assert.equal(s.smsConsent,false);assert.ok(Date.parse(s.submittedAt));assert.equal(s.babyAge,'6-12 months');assert.equal(validateSignup({...valid,babyAge:'Expecting'}).babyAge,'Expecting');assert.equal(validateSignup({...valid,babyAge:'3-6 months'}).babyAge,'3-6 months');});
+test('rejects invalid email, header injection, selections and fields',()=>{for(const patch of [{email:'invalid'},{email:'x@y.com\r\nBcc: x@y.com'},{babyAge:'6–12 months'},{babyAge:'0–3 months'},{babyAge:'6–9 months'},{babyAge:'9–12 months'},{interests:['invalid']},{parentName:['name']}])assert.throws(()=>validateSignup({...valid,...patch}));});
+test('returns success only after email acceptance',async()=>{let sent=false;const response=await handleRequest(request(),env,async s=>{assert.equal(s.email,valid.email);assert.equal(s.babyAge,'6-12 months');sent=true;});assert.equal(response.status,200);assert.equal(sent,true);assert.deepEqual(await response.json(),{success:true});});
 test('does not report success when email fails',async()=>{const r=await handleRequest(request(),env,async()=>{throw Error('SMTP unavailable');});assert.equal(r.status,502);});
 test('rejects disallowed origins without sending',async()=>{const r=await handleRequest(request(valid,'https://spam.example'),env,async()=>assert.fail());assert.equal(r.status,403);});
 test('limits submissions and rejects oversized payload',async()=>{assert.equal((await handleRequest(request(),{LIMITER:{limit:async()=>({success:false})}},async()=>assert.fail())).status,429);assert.equal((await handleRequest(request({...valid,parentName:'x'.repeat(9000)}),env,async()=>assert.fail())).status,413);});
@@ -34,26 +34,28 @@ test('silently ignores preferredDates from an old cached form',async()=>{
   }
 });
 test('accepts the new interests and lists them in the signup email',async()=>{
-  const interests=['Milk bath','Guided baby face care','The full new parent experience','Other'];
+  const interests=['Milk bath','Parent-led baby facial','The full new parent experience','Other'];
   const signup=validateSignup({...valid,interests});
   assert.deepEqual(signup.interests,interests);
   let sent;
-  const response=await handleRequest(request({...valid,interests:['Guided baby face care']}),env,async value=>{sent=value;});
+  const response=await handleRequest(request({...valid,interests:['Parent-led baby facial']}),env,async value=>{sent=value;});
   assert.equal(response.status,200);
-  assert.deepEqual(sent.interests,['Guided baby face care']);
+  assert.deepEqual(sent.interests,['Parent-led baby facial']);
   const {composeSignup}=await import('../worker/src/compose.ts');
   const raw=composeSignup(signup);
   const text=[...raw.matchAll(/Content-Transfer-Encoding: base64\r?\n\r?\n([A-Za-z0-9+/=\r\n]+)/g)].map(part=>Buffer.from(part[1].replace(/\s/g,''),'base64').toString('utf8')).join('\n');
-  assert.ok(text.includes('interests: Milk bath, Guided baby face care, The full new parent experience, Other'));
-  assert.equal(text.toLowerCase().includes('facial'),false);
+  assert.ok(text.includes('interests: Milk bath, Parent-led baby facial, The full new parent experience, Other'));
+  assert.equal(/\bfacial\b/.test(text.toLowerCase().replaceAll('parent-led baby facial','')), false);
 });
 test('composes actual MIME email including Reply-To and Unicode fields',async()=>{
   const {composeSignup}=await import('../worker/src/compose.ts');
-  const raw=composeSignup(validateSignup({...valid,parentName:'Élodie',babyAge:'0–3 months'}));
+  const raw=composeSignup(validateSignup({...valid,parentName:'Élodie',babyAge:'0-3 months'}));
   assert.match(raw,/Reply-To: <hello@lysrosebabyspa.com>/);
   assert.match(raw,/Message-ID: <[a-f0-9-]+@forms.lysrosebabyspa.com>/);
   assert.match(raw,/Content-Transfer-Encoding: base64/);
   assert.ok(raw.includes(Buffer.from('parentName: Élodie\nemail: hello@lysrosebabyspa.com').toString('base64').slice(0,28)));
+  const text=[...raw.matchAll(/Content-Transfer-Encoding: base64\r?\n\r?\n([A-Za-z0-9+/=\r\n]+)/g)].map(part=>Buffer.from(part[1].replace(/\s/g,''),'base64').toString('utf8')).join('\n');
+  assert.ok(text.includes('babyAge: 0-3 months'));
 });
 
 test('server reports field-specific optional detail errors',async()=>{
